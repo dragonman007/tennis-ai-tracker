@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>TennisAI Tracker</title>
 
-  <!-- PWA / 加入手機主畫面設定 (iOS & Android) -->
+  <!-- PWA / 加入手機主畫面設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TennisAI" />
@@ -18,7 +18,7 @@
     :root {
       --bg: #F6FAF6;
       --dark-green: #0B462F;
-      --soft-sage: #E3F0E4;
+      --accent: #7CFC7C;
       --text-dark: #0B3B28;
     }
 
@@ -30,97 +30,178 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text-dark);
-      display: flex;
-      flex-direction: column;
       min-height: 100vh;
     }
 
     header {
       background: var(--dark-green);
       color: #fff;
-      padding: 12px 16px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
     header h1 {
       margin: 0;
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.5px;
     }
 
-    .controls {
+    .badge {
+      font-size: 11px;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 12px 36px;
       display: flex;
-      gap: 8px;
-      align-items: center;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .btn {
-      background: #7CFC7C;
+    /* 上載區塊 */
+    .upload-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(11, 70, 47, 0.06);
+    }
+
+    .upload-btn {
+      display: inline-block;
+      background: var(--dark-green);
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 320px;
+      transition: transform 0.1s;
+    }
+
+    .upload-btn:active { transform: scale(0.97); }
+    .upload-btn.disabled { opacity: 0.5; pointer-events: none; }
+
+    .upload-hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #4b6358;
+    }
+
+    /* 分析進度條 */
+    .progress-box {
+      display: none;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E3F0E4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0B462F, #22C55E);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    /* Output 結果區 */
+    .output-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .output-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      background: #E3F0E4;
       color: var(--dark-green);
       border: none;
       border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-outline {
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-    }
-
+    /* 影片與畫布 100% 精準重疊容器 */
     .stage-wrapper {
       position: relative;
       width: 100%;
-      max-width: 720px;
+      max-height: 68vh;
       margin: 0 auto;
       background: #111;
-      aspect-ratio: 9 / 12;
-      max-height: 62vh;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    video, canvas {
+    .video-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-height: 68vh;
+    }
+
+    #outputVideo, #overlayCanvas {
       position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
     }
 
-    .placeholder {
-      color: #cbd5e1;
-      text-align: center;
-      padding: 20px;
-      font-size: 14px;
+    #overlayCanvas {
+      pointer-events: none;
       z-index: 2;
     }
 
-    .status-bar {
-      max-width: 720px;
-      width: 100%;
-      margin: 6px auto 0;
-      padding: 0 14px;
-      font-size: 12px;
-      color: #4b6358;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* 多人數據儀表板（仿附圖樣式，支援 1~4 行） */
+    /* 多人數據儀表板（1~4 行） */
     .stats-container {
-      width: 100%;
-      max-width: 720px;
-      margin: 8px auto 20px;
-      padding: 0 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -146,7 +227,7 @@
       text-align: center;
     }
 
-    .pill-secondary {
+    .pill-secondary, .pill-circle {
       background: var(--player-soft, #E3F0E4);
       color: var(--player-dark, #0B462F);
       border-radius: 999px;
@@ -154,43 +235,11 @@
       text-align: center;
     }
 
-    .pill-circle {
-      background: var(--player-soft, #E3F0E4);
-      color: var(--player-dark, #0B462F);
-      border-radius: 999px;
-      padding: 10px 6px;
-      text-align: center;
-    }
-
-    .label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      opacity: 0.9;
-    }
-
-    .pill-primary .label {
-      color: var(--player-color, #7CFC7C);
-    }
-
-    .value {
-      font-size: 24px;
-      font-weight: 900;
-      line-height: 1.1;
-      margin: 2px 0;
-    }
-
-    .unit {
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .sub {
-      font-size: 8px;
-      font-weight: 700;
-      opacity: 0.75;
-      letter-spacing: 0.4px;
-    }
+    .label { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; opacity: 0.9; }
+    .pill-primary .label { color: var(--player-color, #7CFC7C); }
+    .value { font-size: 24px; font-weight: 900; line-height: 1.1; margin: 2px 0; }
+    .unit { font-size: 12px; font-weight: 700; }
+    .sub { font-size: 8px; font-weight: 700; opacity: 0.75; }
 
     .player-tag {
       grid-column: 1 / -1;
@@ -203,46 +252,72 @@
       margin-bottom: -4px;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
     input[type="file"] { display: none; }
+
+    /* 離線分析用隱藏影片（保留在 DOM 以兼容 iOS Safari） */
+    #analyzerVideo {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>🎾 TennisAI</h1>
-    <div class="controls">
-      <button id="trailBtn" class="btn btn-outline">行蹤: 開</button>
-      <button id="resetBtn" class="btn btn-outline">重置</button>
-      <label for="videoInput" class="btn">上載影片</label>
-      <input id="videoInput" type="file" accept="video/*" />
-    </div>
+    <span id="engineBadge" class="badge">載入 AI 中...</span>
   </header>
 
-  <div class="stage-wrapper">
-    <div id="placeholder" class="placeholder">
-      請點擊右上角「上載影片」<br/>支援最多 4 位球員同時追蹤火柴人、行蹤與球速
-    </div>
-    <video id="video" playsinline controls muted></video>
-    <canvas id="canvas"></canvas>
-  </div>
+  <main>
+    <!-- 1. 上載與進度區 -->
+    <section class="upload-card">
+      <label id="uploadLabel" for="videoInput" class="upload-btn disabled">⏳ 正在準備 AI 引擎...</label>
+      <input id="videoInput" type="file" accept="video/*" />
+      <div id="statusText" class="upload-hint">上載網球影片後會自動分析，完成即在下方自動播放</div>
 
-  <div class="status-bar">
-    <span id="statusText">正在載入 AI 模型...</span>
-    <span id="playerCountText">偵測人數: 0 / 4</span>
-  </div>
+      <div id="progressBox" class="progress-box">
+        <div class="progress-header">
+          <span id="progressLabel">正在分析火柴人與擊球...</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </section>
 
-  <div id="statsContainer" class="stats-container"></div>
+    <!-- 2. 分析結果自動播放 Output 區 -->
+    <section id="outputSection" class="output-section">
+      <div class="output-header">
+        <div class="output-title">
+          <span>🎬 分析結果 Output</span>
+          <span id="playerCountBadge" class="btn-sm">偵測: 0 人</span>
+        </div>
+        <button id="trailBtn" class="btn-sm">行蹤: 開</button>
+      </div>
+
+      <div class="stage-wrapper">
+        <div id="videoBox" class="video-box">
+          <video id="outputVideo" playsinline webkit-playsinline controls muted loop autoplay></video>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+      </div>
+
+      <div id="statsContainer" class="stats-container"></div>
+    </section>
+  </main>
+
+  <video id="analyzerVideo" playsinline webkit-playsinline muted preload="auto"></video>
 
   <script type="module">
     import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
-    // 1. 動態產生 PWA Manifest（方便加入主畫面）
+    // PWA Manifest
     const manifest = {
       name: "TennisAI Tracker",
       short_name: "TennisAI",
@@ -251,10 +326,10 @@
       background_color: "#F6FAF6",
       theme_color: "#0B462F"
     };
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(
+      new Blob([JSON.stringify(manifest)], { type: "application/json" })
+    );
 
-    // 2. 最多 4 位球員的配色設定（第一位還原附圖的螢光綠 + 墨綠）
     const PLAYER_THEMES = [
       { name: "Player 1", color: "#6EEB83", dark: "#0B462F", soft: "#E3F0E4" },
       { name: "Player 2", color: "#38BDF8", dark: "#0C4A6E", soft: "#E0F2FE" },
@@ -262,310 +337,453 @@
       { name: "Player 4", color: "#F472B6", dark: "#831843", soft: "#FCE7F3" }
     ];
 
-    // 附圖對應的火柴人骨架連線 (MediaPipe Pose 索引)
     const SKELETON_CONNECTIONS = [
-      [11, 12], // 雙肩
-      [11, 13], [13, 15], // 左手
-      [12, 14], [14, 16], // 右手
-      [11, 23], [12, 24], // 軀幹兩側
-      [23, 24], // 髖部
-      [23, 25], [25, 27], // 左腳
-      [24, 26], [26, 28]  // 右腳
+      [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
+      [11, 23], [12, 24], [23, 24],
+      [23, 25], [25, 27], [24, 26], [26, 28]
     ];
     const MAIN_JOINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
 
-    const video = document.getElementById("video");
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
+    const engineBadge = document.getElementById("engineBadge");
+    const uploadLabel = document.getElementById("uploadLabel");
+    const videoInput = document.getElementById("videoInput");
     const statusText = document.getElementById("statusText");
-    const playerCountText = document.getElementById("playerCountText");
+    const progressBox = document.getElementById("progressBox");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressPct = document.getElementById("progressPct");
+    const progressFill = document.getElementById("progressFill");
+
+    const outputSection = document.getElementById("outputSection");
+    const videoBox = document.getElementById("videoBox");
+    const outputVideo = document.getElementById("outputVideo");
+    const overlayCanvas = document.getElementById("overlayCanvas");
+    const overlayCtx = overlayCanvas.getContext("2d");
     const statsContainer = document.getElementById("statsContainer");
-    const placeholder = document.getElementById("placeholder");
+    const playerCountBadge = document.getElementById("playerCountBadge");
+    const analyzerVideo = document.getElementById("analyzerVideo");
+
+    // 離線畫布（解決 iOS 直接讀取 <video> 容易失敗的問題）
+    const offscreenCanvas = document.createElement("canvas");
+    const offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
 
     let poseLandmarker = null;
     let showTrails = true;
-    let lastVideoTime = -1;
-    let rafId = null;
+    let analyzedFrames = [];
+    let currentVideoUrl = null;
+    let playbackRafId = null;
+    let analysisRunId = 0;
 
-    // 追蹤 4 位球員的狀態與行蹤
-    let players = [];
-
-    function initPlayers() {
-      players = PLAYER_THEMES.map((theme, idx) => ({
-        id: idx,
-        theme,
-        active: false,
-        lastSeen: 0,
-        hipCenter: null,
-        prevRightWrist: null,
-        prevLeftWrist: null,
-        prevTime: 0,
-        lastHitTime: 0,
-        shotSpeed: 0,
-        hits: 0,
-        topSpeed: 0,
-        wristTrail: [], // 球拍手揮拍行蹤
-        hipTrail: []    // 身體移動行蹤
-      }));
-      renderStats();
+    // 1. iOS 自動切換 CPU + 非 iOS 失敗自動降級 CPU
+    function detectIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     }
 
-    // 載入 MediaPipe PoseLandmarker (最多 4 人)
+    async function createPoseEngine(vision, delegate) {
+      return await PoseLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",
+          delegate
+        },
+        runningMode: "IMAGE", // 離線逐幀分析用 IMAGE 模式最穩定，不會因時間戳報錯
+        numPoses: 4,
+        minPoseDetectionConfidence: 0.25,
+        minPosePresenceConfidence: 0.25,
+        minTrackingConfidence: 0.25
+      });
+    }
+
     async function loadModel() {
       try {
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
         );
-        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numPoses: 4,
-          minPoseDetectionConfidence: 0.45,
-          minPosePresenceConfidence: 0.45,
-          minTrackingConfidence: 0.45
-        });
-        statusText.textContent = "AI 模型已就緒，請上載網球影片";
+        const isIOS = detectIOS();
+        let activeDelegate = isIOS ? "CPU" : "GPU";
+
+        try {
+          poseLandmarker = await createPoseEngine(vision, activeDelegate);
+        } catch (gpuErr) {
+          // GPU 失敗時自動降級為 CPU
+          activeDelegate = "CPU";
+          poseLandmarker = await createPoseEngine(vision, "CPU");
+        }
+
+        engineBadge.textContent = isIOS ? `iOS 自動 CPU 模式` : `AI 就緒 (${activeDelegate})`;
+        uploadLabel.textContent = "📹 上載網球影片並自動分析";
+        uploadLabel.classList.remove("disabled");
       } catch (err) {
-        statusText.textContent = "模型載入失敗：" + err.message;
+        engineBadge.textContent = "引擎載入失敗";
+        statusText.textContent = "錯誤：" + err.message;
       }
     }
 
-    // 簡易多人 ID 配對（避免畫面中球員互換顏色）
-    function matchPosesToPlayers(landmarksList, nowSec) {
-      const assigned = new Set();
-      const matched = [];
+    // 2. 輔助：等待影片跳到指定時間點
+    function seekVideo(vid, timeSec) {
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          vid.removeEventListener("seeked", finish);
+          resolve();
+        };
+        vid.addEventListener("seeked", finish, { once: true });
+        vid.currentTime = timeSec;
+        setTimeout(finish, 800); // 安全逾時保護
+      });
+    }
 
-      landmarksList.slice(0, 4).forEach((lm) => {
-        const hipX = (lm[23].x + lm[24].x) / 2;
-        const hipY = (lm[23].y + lm[24].y) / 2;
+    // 3. 離線逐幀分析影片
+    async function analyzeVideo(file, runId) {
+      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+      currentVideoUrl = URL.createObjectURL(file);
 
-        let bestIdx = -1;
-        let bestDist = Infinity;
+      outputSection.style.display = "none";
+      progressBox.style.display = "block";
+      progressFill.style.width = "0%";
+      progressPct.textContent = "0%";
+      progressLabel.textContent = "正在載入影片...";
+      statusText.textContent = "分析中請勿切換頁面，完成後將自動播放";
 
-        players.forEach((p, idx) => {
-          if (assigned.has(idx)) return;
-          if (p.hipCenter && (nowSec - p.lastSeen < 2.0)) {
-            const d = Math.hypot(p.hipCenter.x - hipX, p.hipCenter.y - hipY);
-            if (d < bestDist && d < 0.25) {
-              bestDist = d;
-              bestIdx = idx;
+      analyzerVideo.src = currentVideoUrl;
+      analyzerVideo.load();
+
+      await new Promise((resolve) => {
+        if (analyzerVideo.readyState >= 1) resolve();
+        else analyzerVideo.addEventListener("loadedmetadata", resolve, { once: true });
+      });
+
+      if (runId !== analysisRunId) return;
+
+      // 嘗試預解碼（幫助 iOS Safari 準備影像幀）
+      try {
+        await analyzerVideo.play();
+        analyzerVideo.pause();
+      } catch (_) {}
+
+      const duration = analyzerVideo.duration || 5;
+      const vw = analyzerVideo.videoWidth || 640;
+      const vh = analyzerVideo.videoHeight || 360;
+
+      // 縮小分析畫布加速 iOS CPU 運算（不影響最終播放畫質）
+      const scale = Math.min(1, 540 / Math.max(vw, vh));
+      offscreenCanvas.width = Math.round(vw * scale);
+      offscreenCanvas.height = Math.round(vh * scale);
+
+      // 智慧取樣幀率：短片 8 FPS，長片上限約 160 幀，兼顧精準與速度
+      const targetFps = Math.min(8, Math.max(4, Math.floor(160 / duration)));
+      const totalSteps = Math.max(1, Math.floor(duration * targetFps));
+      const dtStep = duration / totalSteps;
+
+      // 初始化 4 位球員狀態
+      const players = PLAYER_THEMES.map((theme, idx) => ({
+        id: idx,
+        theme,
+        active: false,
+        lastSeen: -10,
+        hipCenter: null,
+        prevRightWrist: null,
+        prevLeftWrist: null,
+        prevTime: -1,
+        lastHitTime: -10,
+        shotSpeed: 0,
+        hits: 0,
+        topSpeed: 0,
+        hipTrail: [],
+        wristTrail: []
+      }));
+
+      analyzedFrames = [];
+
+      for (let step = 0; step <= totalSteps; step++) {
+        if (runId !== analysisRunId) return;
+
+        const t = Math.min(duration - 0.05, step * dtStep);
+        await seekVideo(analyzerVideo, t);
+
+        // 把影片幀畫到離線畫布再交給 MediaPipe
+        offscreenCtx.drawImage(analyzerVideo, 0, 0, offscreenCanvas.width, offscreenCanvas.height);
+        const result = poseLandmarker.detect(offscreenCanvas);
+
+        const framePoses = [];
+
+        if (result.landmarks && result.landmarks.length > 0) {
+          const assigned = new Set();
+
+          result.landmarks.slice(0, 4).forEach((lm) => {
+            const hipX = (lm[23].x + lm[24].x) / 2;
+            const hipY = (lm[23].y + lm[24].y) / 2;
+
+            // 配對現有球員 ID（保持顏色一致）
+            let bestIdx = -1;
+            let bestDist = Infinity;
+            players.forEach((p, idx) => {
+              if (assigned.has(idx)) return;
+              if (p.hipCenter && (t - p.lastSeen < 2.5)) {
+                const d = Math.hypot(p.hipCenter.x - hipX, p.hipCenter.y - hipY);
+                if (d < bestDist && d < 0.35) {
+                  bestDist = d;
+                  bestIdx = idx;
+                }
+              }
+            });
+
+            if (bestIdx === -1) {
+              bestIdx = players.findIndex((p, idx) => !assigned.has(idx) && !p.active);
+              if (bestIdx === -1) bestIdx = players.findIndex((_, idx) => !assigned.has(idx));
+            }
+            if (bestIdx === -1) return;
+
+            assigned.add(bestIdx);
+            const p = players[bestIdx];
+            p.active = true;
+            p.lastSeen = t;
+            p.hipCenter = { x: hipX, y: hipY };
+
+            // 軀幹比例尺換算球速
+            const shoulderY = (lm[11].y + lm[12].y) / 2;
+            const torsoNorm = Math.max(Math.abs(hipY - shoulderY), 0.04);
+            const metersPerNorm = 0.55 / torsoNorm;
+
+            const rWrist = lm[16];
+            const lWrist = lm[15];
+
+            if (p.prevTime >= 0 && t > p.prevTime) {
+              const dt = t - p.prevTime;
+              if (dt > 0.02 && dt < 0.5) {
+                const rDist = Math.hypot(rWrist.x - p.prevRightWrist.x, rWrist.y - p.prevRightWrist.y);
+                const lDist = Math.hypot(lWrist.x - p.prevLeftWrist.x, lWrist.y - p.prevLeftWrist.y);
+                const speedMps = (Math.max(rDist, lDist) * metersPerNorm) / dt;
+                const speedMph = Math.min(Math.round(speedMps * 2.23694 * 1.55), 145);
+
+                if (speedMph >= 16 && (t - p.lastHitTime > 0.6)) {
+                  p.hits += 1;
+                  p.shotSpeed = speedMph;
+                  if (speedMph > p.topSpeed) p.topSpeed = speedMph;
+                  p.lastHitTime = t;
+                }
+              }
+            }
+
+            p.prevRightWrist = { x: rWrist.x, y: rWrist.y };
+            p.prevLeftWrist = { x: lWrist.x, y: lWrist.y };
+            p.prevTime = t;
+
+            // 記錄軌跡
+            p.hipTrail.push({ x: hipX, y: hipY });
+            if (p.hipTrail.length > 25) p.hipTrail.shift();
+
+            const activeWrist = (rWrist.visibility || 1) >= (lWrist.visibility || 1) ? rWrist : lWrist;
+            p.wristTrail.push({ x: activeWrist.x, y: activeWrist.y });
+            if (p.wristTrail.length > 18) p.wristTrail.shift();
+
+            // 儲存此幀的精簡骨架與軌跡快照
+            framePoses.push({
+              id: p.id,
+              lm: lm.map((pt) => ({ x: pt.x, y: pt.y })),
+              hipTrail: p.hipTrail.slice(),
+              wristTrail: p.wristTrail.slice()
+            });
+          });
+        }
+
+        // 儲存該時間點的完整數據快照
+        analyzedFrames.push({
+          time: t,
+          poses: framePoses,
+          stats: players.map((p) => ({
+            id: p.id,
+            active: p.active,
+            shotSpeed: p.shotSpeed,
+            hits: p.hits,
+            topSpeed: p.topSpeed
+          }))
+        });
+
+        const pct = Math.round((step / totalSteps) * 100);
+        progressFill.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+        progressLabel.textContent = `分析中 (${step}/${totalSteps} 幀)...`;
+
+        // 讓出主執行緒，確保進度條流暢更新
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      if (runId !== analysisRunId) return;
+
+      // 分析完成 → 啟動下方 Output 自動播放
+      startOutputPlayback(vw, vh);
+    }
+
+    // 4. 在下方 Output 區自動播放並同步渲染火柴人與多行數據
+    function startOutputPlayback(vw, vh) {
+      progressLabel.textContent = "✅ 分析完成！正在自動播放";
+      statusText.textContent = "可隨時上載另一段影片重新分析";
+
+      // 讓畫布比例與影片 100% 吻合（杜絕黑邊偏移）
+      videoBox.style.aspectRatio = `${vw} / ${vh}`;
+      overlayCanvas.width = vw;
+      overlayCanvas.height = vh;
+
+      outputSection.style.display = "flex";
+      outputVideo.src = currentVideoUrl;
+      outputVideo.currentTime = 0;
+
+      // 自動捲動到 Output 區域並自動播放
+      outputSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      outputVideo.play().catch(() => {
+        statusText.textContent = "✅ 分析完成！請點擊下方影片播放鍵";
+      });
+
+      if (playbackRafId) cancelAnimationFrame(playbackRafId);
+      renderPlaybackLoop();
+    }
+
+    // 依當前播放時間找出最接近的分析幀
+    function findNearestFrame(t) {
+      if (!analyzedFrames.length) return null;
+      let lo = 0, hi = analyzedFrames.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (analyzedFrames[mid].time < t) lo = mid + 1;
+        else hi = mid;
+      }
+      return analyzedFrames[lo];
+    }
+
+    let lastRenderedKey = "";
+
+    function renderPlaybackLoop() {
+      const frame = findNearestFrame(outputVideo.currentTime);
+      if (frame) {
+        const w = overlayCanvas.width;
+        const h = overlayCanvas.height;
+        overlayCtx.clearRect(0, 0, w, h);
+
+        // 繪製所有偵測到的球員火柴人與行蹤
+        frame.poses.forEach((pose) => {
+          const theme = PLAYER_THEMES[pose.id];
+          const color = theme.color;
+
+          if (showTrails) {
+            // 身體移動行蹤（虛線）
+            if (pose.hipTrail.length > 1) {
+              overlayCtx.save();
+              overlayCtx.beginPath();
+              pose.hipTrail.forEach((pt, i) => {
+                if (i === 0) overlayCtx.moveTo(pt.x * w, pt.y * h);
+                else overlayCtx.lineTo(pt.x * w, pt.y * h);
+              });
+              overlayCtx.strokeStyle = color;
+              overlayCtx.globalAlpha = 0.5;
+              overlayCtx.lineWidth = Math.max(3, w * 0.005);
+              overlayCtx.setLineDash([8, 8]);
+              overlayCtx.stroke();
+              overlayCtx.restore();
+            }
+
+            // 手腕揮拍行蹤（漸淡實線）
+            for (let i = 1; i < pose.wristTrail.length; i++) {
+              const p1 = pose.wristTrail[i - 1];
+              const p2 = pose.wristTrail[i];
+              overlayCtx.save();
+              overlayCtx.beginPath();
+              overlayCtx.moveTo(p1.x * w, p1.y * h);
+              overlayCtx.lineTo(p2.x * w, p2.y * h);
+              overlayCtx.strokeStyle = color;
+              overlayCtx.globalAlpha = (i / pose.wristTrail.length) * 0.85;
+              overlayCtx.lineWidth = Math.max(4, w * 0.006);
+              overlayCtx.lineCap = "round";
+              overlayCtx.stroke();
+              overlayCtx.restore();
             }
           }
+
+          // 火柴人骨架
+          overlayCtx.save();
+          overlayCtx.strokeStyle = color;
+          overlayCtx.lineWidth = Math.max(3, w * 0.007);
+          overlayCtx.lineCap = "round";
+
+          SKELETON_CONNECTIONS.forEach(([a, b]) => {
+            const ptA = pose.lm[a];
+            const ptB = pose.lm[b];
+            if (!ptA || !ptB) return;
+            overlayCtx.beginPath();
+            overlayCtx.moveTo(ptA.x * w, ptA.y * h);
+            overlayCtx.lineTo(ptB.x * w, ptB.y * h);
+            overlayCtx.stroke();
+          });
+
+          // 白色關節圓點
+          const dotR = Math.max(3, w * 0.008);
+          MAIN_JOINTS.forEach((idx) => {
+            const pt = pose.lm[idx];
+            if (!pt) return;
+            overlayCtx.beginPath();
+            overlayCtx.arc(pt.x * w, pt.y * h, dotR, 0, Math.PI * 2);
+            overlayCtx.fillStyle = "#FFFFFF";
+            overlayCtx.fill();
+            overlayCtx.lineWidth = 2;
+            overlayCtx.strokeStyle = theme.dark;
+            overlayCtx.stroke();
+          });
+          overlayCtx.restore();
         });
 
-        // 若找不到舊球員，分配一個空位
-        if (bestIdx === -1) {
-          bestIdx = players.findIndex((p, idx) => !assigned.has(idx) && !p.active);
-          if (bestIdx === -1) {
-            bestIdx = players.findIndex((_, idx) => !assigned.has(idx));
-          }
-        }
-
-        if (bestIdx !== -1) {
-          assigned.add(bestIdx);
-          matched.push({ player: players[bestIdx], lm, hipX, hipY });
-        }
-      });
-
-      return matched;
-    }
-
-    // 更新球員數據（速度估算與擊球偵測）
-    function updatePlayerStats(player, lm, hipX, hipY, nowSec) {
-      player.active = true;
-      player.lastSeen = nowSec;
-      player.hipCenter = { x: hipX, y: hipY };
-
-      // 以身高（肩到踝）作比例尺，減少鏡頭遠近造成的誤差
-      const shoulderY = (lm[11].y + lm[12].y) / 2;
-      const ankleY = (lm[27].y + lm[28].y) / 2;
-      const bodyHeightNorm = Math.max(Math.abs(ankleY - shoulderY), 0.15);
-      const metersPerNorm = 1.45 / bodyHeightNorm; // 假設肩到踝約 1.45 米
-
-      const rWrist = lm[16];
-      const lWrist = lm[15];
-
-      if (player.prevTime > 0) {
-        const dt = nowSec - player.prevTime;
-        if (dt > 0.01 && dt < 0.2) {
-          const rDist = Math.hypot(rWrist.x - player.prevRightWrist.x, rWrist.y - player.prevRightWrist.y);
-          const lDist = Math.hypot(lWrist.x - player.prevLeftWrist.x, lWrist.y - player.prevLeftWrist.y);
-          const maxWristDist = Math.max(rDist, lDist);
-
-          // 轉換成 MPH (乘以球拍槓桿係數 ~1.55 作 Rough Estimate)
-          const speedMps = (maxWristDist * metersPerNorm) / dt;
-          const speedMph = Math.min(Math.round(speedMps * 2.23694 * 1.55), 145);
-
-          // 偵測擊球（揮拍速度超過 24 MPH 且冷卻時間大於 0.75 秒）
-          if (speedMph >= 24 && (nowSec - player.lastHitTime > 0.75)) {
-            player.hits += 1;
-            player.shotSpeed = speedMph;
-            if (speedMph > player.topSpeed) player.topSpeed = speedMph;
-            player.lastHitTime = nowSec;
-          }
+        // 僅在數據有變化時更新 DOM，減少手機耗電
+        const statsKey = JSON.stringify(frame.stats);
+        if (statsKey !== lastRenderedKey) {
+          lastRenderedKey = statsKey;
+          renderStatsDOM(frame.stats);
         }
       }
 
-      player.prevRightWrist = { x: rWrist.x, y: rWrist.y };
-      player.prevLeftWrist = { x: lWrist.x, y: lWrist.y };
-      player.prevTime = nowSec;
-
-      // 記錄行蹤軌跡（保留最近 35 幀）
-      player.hipTrail.push({ x: hipX, y: hipY });
-      if (player.hipTrail.length > 35) player.hipTrail.shift();
-
-      // 追蹤移動較快的手腕作為揮拍軌跡
-      const activeWrist = (rWrist.visibility || 1) >= (lWrist.visibility || 1) ? rWrist : lWrist;
-      player.wristTrail.push({ x: activeWrist.x, y: activeWrist.y });
-      if (player.wristTrail.length > 25) player.wristTrail.shift();
+      playbackRafId = requestAnimationFrame(renderPlaybackLoop);
     }
 
-    // 繪製火柴人與活動行蹤
-    function drawPlayer(player, lm, w, h) {
-      const color = player.theme.color;
+    function renderStatsDOM(statsList) {
+      const activeList = statsList.filter((s) => s.active);
+      const displayList = activeList.length > 0 ? activeList : [statsList[0]];
+      playerCountBadge.textContent = `偵測: ${activeList.length} / 4 人`;
 
-      // 1. 繪製活動行蹤軌跡
-      if (showTrails) {
-        // 身體移動行蹤（虛線/淡色光帶）
-        if (player.hipTrail.length > 1) {
-          ctx.save();
-          ctx.beginPath();
-          player.hipTrail.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
-            else ctx.lineTo(pt.x * w, pt.y * h);
-          });
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = 0.45;
-          ctx.lineWidth = 4;
-          ctx.setLineDash([6, 6]);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 手腕揮拍行蹤（漸淡實線）
-        for (let i = 1; i < player.wristTrail.length; i++) {
-          const p1 = player.wristTrail[i - 1];
-          const p2 = player.wristTrail[i];
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(p1.x * w, p1.y * h);
-          ctx.lineTo(p2.x * w, p2.y * h);
-          ctx.strokeStyle = color;
-          ctx.globalAlpha = (i / player.wristTrail.length) * 0.85;
-          ctx.lineWidth = 5;
-          ctx.lineCap = "round";
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // 2. 繪製火柴人骨架（還原附圖風格）
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 5;
-      ctx.lineCap = "round";
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 6;
-
-      SKELETON_CONNECTIONS.forEach(([a, b]) => {
-        const ptA = lm[a];
-        const ptB = lm[b];
-        if (!ptA || !ptB) return;
-        ctx.beginPath();
-        ctx.moveTo(ptA.x * w, ptA.y * h);
-        ctx.lineTo(ptB.x * w, ptB.y * h);
-        ctx.stroke();
-      });
-
-      // 3. 繪製白色圓點關節
-      ctx.shadowBlur = 0;
-      MAIN_JOINTS.forEach((idx) => {
-        const pt = lm[idx];
-        if (!pt) return;
-        ctx.beginPath();
-        ctx.arc(pt.x * w, pt.y * h, 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = player.theme.dark;
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
-
-    // 渲染多行數據儀表板
-    function renderStats() {
-      const activePlayers = players.filter((p) => p.active);
-      const list = activePlayers.length > 0 ? activePlayers : [players[0]];
-      playerCountText.textContent = `偵測人數: ${activePlayers.length} / 4`;
-
-      statsContainer.innerHTML = list.map((p) => `
-        <div class="player-row" style="--player-color:${p.theme.color}; --player-dark:${p.theme.dark}; --player-soft:${p.theme.soft};">
-          ${list.length > 1 ? `
-            <div class="player-tag">
-              <span class="dot" style="background:${p.theme.color};"></span>
-              <span>${p.theme.name}</span>
+      statsContainer.innerHTML = displayList.map((s) => {
+        const theme = PLAYER_THEMES[s.id];
+        return `
+          <div class="player-row" style="--player-color:${theme.color}; --player-dark:${theme.dark}; --player-soft:${theme.soft};">
+            ${displayList.length > 1 ? `
+              <div class="player-tag">
+                <span class="dot" style="background:${theme.color};"></span>
+                <span>${theme.name}</span>
+              </div>
+            ` : ""}
+            <div class="pill-primary">
+              <div class="label">SHOT SPEED</div>
+              <div class="value">${s.shotSpeed} <span class="unit">MPH</span></div>
+              <div class="sub">ROUGH ESTIMATE</div>
             </div>
-          ` : ""}
-          <div class="pill-primary">
-            <div class="label">SHOT SPEED</div>
-            <div class="value">${p.shotSpeed} <span class="unit">MPH</span></div>
-            <div class="sub">ROUGH ESTIMATE</div>
+            <div class="pill-circle">
+              <div class="label">HITS</div>
+              <div class="value">${s.hits}</div>
+            </div>
+            <div class="pill-secondary">
+              <div class="label">TOP SPEED</div>
+              <div class="value">${s.topSpeed} <span class="unit">MPH</span></div>
+              <div class="sub">ROUGH ESTIMATE</div>
+            </div>
           </div>
-          <div class="pill-circle">
-            <div class="label">HITS</div>
-            <div class="value">${p.hits}</div>
-          </div>
-          <div class="pill-secondary">
-            <div class="label">TOP SPEED</div>
-            <div class="value">${p.topSpeed} <span class="unit">MPH</span></div>
-            <div class="sub">ROUGH ESTIMATE</div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    // 逐幀處理影片
-    function processFrame() {
-      if (!video.paused && !video.ended && poseLandmarker) {
-        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-        }
-
-        const nowSec = video.currentTime;
-        if (nowSec !== lastVideoTime) {
-          lastVideoTime = nowSec;
-          const result = poseLandmarker.detectForVideo(video, performance.now());
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-          if (result.landmarks && result.landmarks.length > 0) {
-            const matched = matchPosesToPlayers(result.landmarks, nowSec);
-            matched.forEach(({ player, lm, hipX, hipY }) => {
-              updatePlayerStats(player, lm, hipX, hipY, nowSec);
-              drawPlayer(player, lm, canvas.width, canvas.height);
-            });
-            renderStats();
-          }
-        }
-      }
-      rafId = requestAnimationFrame(processFrame);
+        `;
+      }).join("");
     }
 
     // 事件綁定
-    document.getElementById("videoInput").addEventListener("change", (e) => {
+    videoInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
-      if (!file) return;
-      placeholder.style.display = "none";
-      initPlayers();
-      lastVideoTime = -1;
-      video.src = URL.createObjectURL(file);
-      video.play();
-      statusText.textContent = "分析中...";
-      if (!rafId) rafId = requestAnimationFrame(processFrame);
+      if (!file || !poseLandmarker) return;
+      analysisRunId += 1;
+      analyzeVideo(file, analysisRunId);
+      e.target.value = ""; // 允許重複上載同一支影片
     });
 
     document.getElementById("trailBtn").addEventListener("click", (e) => {
@@ -573,12 +791,6 @@
       e.target.textContent = `行蹤: ${showTrails ? "開" : "關"}`;
     });
 
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      initPlayers();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    });
-
-    initPlayers();
     loadModel();
   </script>
 </body>
