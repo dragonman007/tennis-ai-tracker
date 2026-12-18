@@ -1,593 +1,585 @@
-{\rtf1\ansi\ansicpg950\cocoartf2822
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica-Bold;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TennisAI Tracker</title>
 
-\f0\b\fs24 \cf0 <!DOCTYPE html>\
-<html lang="zh-Hant">\
-<head>\
-  <meta charset="UTF-8" />\
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />\
-  <title>TennisAI Tracker</title>\
-\
-  <!-- PWA / \uc0\u21152 \u20837 \u25163 \u27231 \u20027 \u30059 \u38754 \u35373 \u23450  (iOS & Android) -->\
-  <meta name="apple-mobile-web-app-capable" content="yes" />\
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\
-  <meta name="apple-mobile-web-app-title" content="TennisAI" />\
-  <meta name="mobile-web-app-capable" content="yes" />\
-  <meta name="theme-color" content="#0B462F" />\
-  <link id="pwa-manifest" rel="manifest" />\
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B462F'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%237CFC7C' stroke-width='12'/%3E%3Cpath d='M55 55 Q90 90 55 125 M125 55 Q90 90 125 125' fill='none' stroke='%237CFC7C' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />\
-\
-  <style>\
-    :root \{\
-      --bg: #F6FAF6;\
-      --dark-green: #0B462F;\
-      --soft-sage: #E3F0E4;\
-      --text-dark: #0B3B28;\
-    \}\
-\
-    * \{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; \}\
-\
-    body \{\
-      margin: 0;\
-      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;\
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;\
-      background: var(--bg);\
-      color: var(--text-dark);\
-      display: flex;\
-      flex-direction: column;\
-      min-height: 100vh;\
-    \}\
-\
-    header \{\
-      background: var(--dark-green);\
-      color: #fff;\
-      padding: 12px 16px;\
-      display: flex;\
-      align-items: center;\
-      justify-content: space-between;\
-      gap: 10px;\
-    \}\
-\
-    header h1 \{\
-      margin: 0;\
-      font-size: 18px;\
-      font-weight: 800;\
-      letter-spacing: 0.5px;\
-    \}\
-\
-    .controls \{\
-      display: flex;\
-      gap: 8px;\
-      align-items: center;\
-    \}\
-\
-    .btn \{\
-      background: #7CFC7C;\
-      color: var(--dark-green);\
-      border: none;\
-      border-radius: 999px;\
-      padding: 8px 14px;\
-      font-size: 13px;\
-      font-weight: 700;\
-      cursor: pointer;\
-    \}\
-\
-    .btn-outline \{\
-      background: rgba(255,255,255,0.15);\
-      color: #fff;\
-    \}\
-\
-    .stage-wrapper \{\
-      position: relative;\
-      width: 100%;\
-      max-width: 720px;\
-      margin: 0 auto;\
-      background: #111;\
-      aspect-ratio: 9 / 12;\
-      max-height: 62vh;\
-      overflow: hidden;\
-      display: flex;\
-      align-items: center;\
-      justify-content: center;\
-    \}\
-\
-    video, canvas \{\
-      position: absolute;\
-      width: 100%;\
-      height: 100%;\
-      object-fit: contain;\
-    \}\
-\
-    .placeholder \{\
-      color: #cbd5e1;\
-      text-align: center;\
-      padding: 20px;\
-      font-size: 14px;\
-      z-index: 2;\
-    \}\
-\
-    .status-bar \{\
-      max-width: 720px;\
-      width: 100%;\
-      margin: 6px auto 0;\
-      padding: 0 14px;\
-      font-size: 12px;\
-      color: #4b6358;\
-      display: flex;\
-      justify-content: space-between;\
-      align-items: center;\
-    \}\
-\
-    /* \uc0\u22810 \u20154 \u25976 \u25818 \u20736 \u34920 \u26495 \u65288 \u20223 \u38468 \u22294 \u27171 \u24335 \u65292 \u25903 \u25588  1~4 \u34892 \u65289  */\
-    .stats-container \{\
-      width: 100%;\
-      max-width: 720px;\
-      margin: 8px auto 20px;\
-      padding: 0 12px;\
-      display: flex;\
-      flex-direction: column;\
-      gap: 10px;\
-    \}\
-\
-    .player-row \{\
-      display: grid;\
-      grid-template-columns: 1.25fr 0.8fr 1.25fr;\
-      gap: 8px;\
-      align-items: center;\
-      background: #ffffff;\
-      padding: 8px;\
-      border-radius: 22px;\
-      box-shadow: 0 2px 8px rgba(11, 70, 47, 0.06);\
-      border-left: 6px solid var(--player-color, #6EEB83);\
-    \}\
-\
-    .pill-primary \{\
-      background: var(--player-dark, #0B462F);\
-      color: #fff;\
-      border-radius: 999px;\
-      padding: 10px 8px;\
-      text-align: center;\
-    \}\
-\
-    .pill-secondary \{\
-      background: var(--player-soft, #E3F0E4);\
-      color: var(--player-dark, #0B462F);\
-      border-radius: 999px;\
-      padding: 10px 8px;\
-      text-align: center;\
-    \}\
-\
-    .pill-circle \{\
-      background: var(--player-soft, #E3F0E4);\
-      color: var(--player-dark, #0B462F);\
-      border-radius: 999px;\
-      padding: 10px 6px;\
-      text-align: center;\
-    \}\
-\
-    .label \{\
-      font-size: 10px;\
-      font-weight: 800;\
-      letter-spacing: 0.6px;\
-      opacity: 0.9;\
-    \}\
-\
-    .pill-primary .label \{\
-      color: var(--player-color, #7CFC7C);\
-    \}\
-\
-    .value \{\
-      font-size: 24px;\
-      font-weight: 900;\
-      line-height: 1.1;\
-      margin: 2px 0;\
-    \}\
-\
-    .unit \{\
-      font-size: 12px;\
-      font-weight: 700;\
-    \}\
-\
-    .sub \{\
-      font-size: 8px;\
-      font-weight: 700;\
-      opacity: 0.75;\
-      letter-spacing: 0.4px;\
-    \}\
-\
-    .player-tag \{\
-      grid-column: 1 / -1;\
-      font-size: 11px;\
-      font-weight: 800;\
-      display: flex;\
-      align-items: center;\
-      gap: 6px;\
-      padding-left: 6px;\
-      margin-bottom: -4px;\
-    \}\
-\
-    .dot \{\
-      width: 10px;\
-      height: 10px;\
-      border-radius: 50%;\
-      display: inline-block;\
-    \}\
-\
-    input[type="file"] \{ display: none; \}\
-  </style>\
-</head>\
-<body>\
-  <header>\
-    <h1>\uc0\u55356 \u57278  TennisAI</h1>\
-    <div class="controls">\
-      <button id="trailBtn" class="btn btn-outline">\uc0\u34892 \u36452 : \u38283 </button>\
-      <button id="resetBtn" class="btn btn-outline">\uc0\u37325 \u32622 </button>\
-      <label for="videoInput" class="btn">\uc0\u19978 \u36617 \u24433 \u29255 </label>\
-      <input id="videoInput" type="file" accept="video/*" />\
-    </div>\
-  </header>\
-\
-  <div class="stage-wrapper">\
-    <div id="placeholder" class="placeholder">\
-      \uc0\u35531 \u40670 \u25802 \u21491 \u19978 \u35282 \u12300 \u19978 \u36617 \u24433 \u29255 \u12301 <br/>\u25903 \u25588 \u26368 \u22810  4 \u20301 \u29699 \u21729 \u21516 \u26178 \u36861 \u36452 \u28779 \u26612 \u20154 \u12289 \u34892 \u36452 \u33287 \u29699 \u36895 \
-    </div>\
-    <video id="video" playsinline controls muted></video>\
-    <canvas id="canvas"></canvas>\
-  </div>\
-\
-  <div class="status-bar">\
-    <span id="statusText">\uc0\u27491 \u22312 \u36617 \u20837  AI \u27169 \u22411 ...</span>\
-    <span id="playerCountText">\uc0\u20597 \u28204 \u20154 \u25976 : 0 / 4</span>\
-  </div>\
-\
-  <div id="statsContainer" class="stats-container"></div>\
-\
-  <script type="module">\
-    import \{ FilesetResolver, PoseLandmarker \} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";\
-\
-    // 1. \uc0\u21205 \u24907 \u29986 \u29983  PWA Manifest\u65288 \u26041 \u20415 \u21152 \u20837 \u20027 \u30059 \u38754 \u65289 \
-    const manifest = \{\
-      name: "TennisAI Tracker",\
-      short_name: "TennisAI",\
-      start_url: ".",\
-      display: "standalone",\
-      background_color: "#F6FAF6",\
-      theme_color: "#0B462F"\
-    \};\
-    const manifestBlob = new Blob([JSON.stringify(manifest)], \{ type: "application/json" \});\
-    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);\
-\
-    // 2. \uc0\u26368 \u22810  4 \u20301 \u29699 \u21729 \u30340 \u37197 \u33394 \u35373 \u23450 \u65288 \u31532 \u19968 \u20301 \u36996 \u21407 \u38468 \u22294 \u30340 \u34722 \u20809 \u32160  + \u22696 \u32160 \u65289 \
-    const PLAYER_THEMES = [\
-      \{ name: "Player 1", color: "#6EEB83", dark: "#0B462F", soft: "#E3F0E4" \},\
-      \{ name: "Player 2", color: "#38BDF8", dark: "#0C4A6E", soft: "#E0F2FE" \},\
-      \{ name: "Player 3", color: "#FB923C", dark: "#7C2D12", soft: "#FFEDD5" \},\
-      \{ name: "Player 4", color: "#F472B6", dark: "#831843", soft: "#FCE7F3" \}\
-    ];\
-\
-    // \uc0\u38468 \u22294 \u23565 \u25033 \u30340 \u28779 \u26612 \u20154 \u39592 \u26550 \u36899 \u32218  (MediaPipe Pose \u32034 \u24341 )\
-    const SKELETON_CONNECTIONS = [\
-      [11, 12], // \uc0\u38617 \u32937 \
-      [11, 13], [13, 15], // \uc0\u24038 \u25163 \
-      [12, 14], [14, 16], // \uc0\u21491 \u25163 \
-      [11, 23], [12, 24], // \uc0\u36544 \u24185 \u20841 \u20596 \
-      [23, 24], // \uc0\u39638 \u37096 \
-      [23, 25], [25, 27], // \uc0\u24038 \u33139 \
-      [24, 26], [26, 28]  // \uc0\u21491 \u33139 \
-    ];\
-    const MAIN_JOINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];\
-\
-    const video = document.getElementById("video");\
-    const canvas = document.getElementById("canvas");\
-    const ctx = canvas.getContext("2d");\
-    const statusText = document.getElementById("statusText");\
-    const playerCountText = document.getElementById("playerCountText");\
-    const statsContainer = document.getElementById("statsContainer");\
-    const placeholder = document.getElementById("placeholder");\
-\
-    let poseLandmarker = null;\
-    let showTrails = true;\
-    let lastVideoTime = -1;\
-    let rafId = null;\
-\
-    // \uc0\u36861 \u36452  4 \u20301 \u29699 \u21729 \u30340 \u29376 \u24907 \u33287 \u34892 \u36452 \
-    let players = [];\
-\
-    function initPlayers() \{\
-      players = PLAYER_THEMES.map((theme, idx) => (\{\
-        id: idx,\
-        theme,\
-        active: false,\
-        lastSeen: 0,\
-        hipCenter: null,\
-        prevRightWrist: null,\
-        prevLeftWrist: null,\
-        prevTime: 0,\
-        lastHitTime: 0,\
-        shotSpeed: 0,\
-        hits: 0,\
-        topSpeed: 0,\
-        wristTrail: [], // \uc0\u29699 \u25293 \u25163 \u25582 \u25293 \u34892 \u36452 \
-        hipTrail: []    // \uc0\u36523 \u39636 \u31227 \u21205 \u34892 \u36452 \
-      \}));\
-      renderStats();\
-    \}\
-\
-    // \uc0\u36617 \u20837  MediaPipe PoseLandmarker (\u26368 \u22810  4 \u20154 )\
-    async function loadModel() \{\
-      try \{\
-        const vision = await FilesetResolver.forVisionTasks(\
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"\
-        );\
-        poseLandmarker = await PoseLandmarker.createFromOptions(vision, \{\
-          baseOptions: \{\
-            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",\
-            delegate: "GPU"\
-          \},\
-          runningMode: "VIDEO",\
-          numPoses: 4,\
-          minPoseDetectionConfidence: 0.45,\
-          minPosePresenceConfidence: 0.45,\
-          minTrackingConfidence: 0.45\
-        \});\
-        statusText.textContent = "AI \uc0\u27169 \u22411 \u24050 \u23601 \u32210 \u65292 \u35531 \u19978 \u36617 \u32178 \u29699 \u24433 \u29255 ";\
-      \} catch (err) \{\
-        statusText.textContent = "\uc0\u27169 \u22411 \u36617 \u20837 \u22833 \u25943 \u65306 " + err.message;\
-      \}\
-    \}\
-\
-    // \uc0\u31777 \u26131 \u22810 \u20154  ID \u37197 \u23565 \u65288 \u36991 \u20813 \u30059 \u38754 \u20013 \u29699 \u21729 \u20114 \u25563 \u38991 \u33394 \u65289 \
-    function matchPosesToPlayers(landmarksList, nowSec) \{\
-      const assigned = new Set();\
-      const matched = [];\
-\
-      landmarksList.slice(0, 4).forEach((lm) => \{\
-        const hipX = (lm[23].x + lm[24].x) / 2;\
-        const hipY = (lm[23].y + lm[24].y) / 2;\
-\
-        let bestIdx = -1;\
-        let bestDist = Infinity;\
-\
-        players.forEach((p, idx) => \{\
-          if (assigned.has(idx)) return;\
-          if (p.hipCenter && (nowSec - p.lastSeen < 2.0)) \{\
-            const d = Math.hypot(p.hipCenter.x - hipX, p.hipCenter.y - hipY);\
-            if (d < bestDist && d < 0.25) \{\
-              bestDist = d;\
-              bestIdx = idx;\
-            \}\
-          \}\
-        \});\
-\
-        // \uc0\u33509 \u25214 \u19981 \u21040 \u33290 \u29699 \u21729 \u65292 \u20998 \u37197 \u19968 \u20491 \u31354 \u20301 \
-        if (bestIdx === -1) \{\
-          bestIdx = players.findIndex((p, idx) => !assigned.has(idx) && !p.active);\
-          if (bestIdx === -1) \{\
-            bestIdx = players.findIndex((_, idx) => !assigned.has(idx));\
-          \}\
-        \}\
-\
-        if (bestIdx !== -1) \{\
-          assigned.add(bestIdx);\
-          matched.push(\{ player: players[bestIdx], lm, hipX, hipY \});\
-        \}\
-      \});\
-\
-      return matched;\
-    \}\
-\
-    // \uc0\u26356 \u26032 \u29699 \u21729 \u25976 \u25818 \u65288 \u36895 \u24230 \u20272 \u31639 \u33287 \u25802 \u29699 \u20597 \u28204 \u65289 \
-    function updatePlayerStats(player, lm, hipX, hipY, nowSec) \{\
-      player.active = true;\
-      player.lastSeen = nowSec;\
-      player.hipCenter = \{ x: hipX, y: hipY \};\
-\
-      // \uc0\u20197 \u36523 \u39640 \u65288 \u32937 \u21040 \u36381 \u65289 \u20316 \u27604 \u20363 \u23610 \u65292 \u28187 \u23569 \u37857 \u38957 \u36960 \u36817 \u36896 \u25104 \u30340 \u35492 \u24046 \
-      const shoulderY = (lm[11].y + lm[12].y) / 2;\
-      const ankleY = (lm[27].y + lm[28].y) / 2;\
-      const bodyHeightNorm = Math.max(Math.abs(ankleY - shoulderY), 0.15);\
-      const metersPerNorm = 1.45 / bodyHeightNorm; // \uc0\u20551 \u35373 \u32937 \u21040 \u36381 \u32004  1.45 \u31859 \
-\
-      const rWrist = lm[16];\
-      const lWrist = lm[15];\
-\
-      if (player.prevTime > 0) \{\
-        const dt = nowSec - player.prevTime;\
-        if (dt > 0.01 && dt < 0.2) \{\
-          const rDist = Math.hypot(rWrist.x - player.prevRightWrist.x, rWrist.y - player.prevRightWrist.y);\
-          const lDist = Math.hypot(lWrist.x - player.prevLeftWrist.x, lWrist.y - player.prevLeftWrist.y);\
-          const maxWristDist = Math.max(rDist, lDist);\
-\
-          // \uc0\u36681 \u25563 \u25104  MPH (\u20056 \u20197 \u29699 \u25293 \u27091 \u26751 \u20418 \u25976  ~1.55 \u20316  Rough Estimate)\
-          const speedMps = (maxWristDist * metersPerNorm) / dt;\
-          const speedMph = Math.min(Math.round(speedMps * 2.23694 * 1.55), 145);\
-\
-          // \uc0\u20597 \u28204 \u25802 \u29699 \u65288 \u25582 \u25293 \u36895 \u24230 \u36229 \u36942  24 MPH \u19988 \u20919 \u21371 \u26178 \u38291 \u22823 \u26044  0.75 \u31186 \u65289 \
-          if (speedMph >= 24 && (nowSec - player.lastHitTime > 0.75)) \{\
-            player.hits += 1;\
-            player.shotSpeed = speedMph;\
-            if (speedMph > player.topSpeed) player.topSpeed = speedMph;\
-            player.lastHitTime = nowSec;\
-          \}\
-        \}\
-      \}\
-\
-      player.prevRightWrist = \{ x: rWrist.x, y: rWrist.y \};\
-      player.prevLeftWrist = \{ x: lWrist.x, y: lWrist.y \};\
-      player.prevTime = nowSec;\
-\
-      // \uc0\u35352 \u37636 \u34892 \u36452 \u36556 \u36321 \u65288 \u20445 \u30041 \u26368 \u36817  35 \u24128 \u65289 \
-      player.hipTrail.push(\{ x: hipX, y: hipY \});\
-      if (player.hipTrail.length > 35) player.hipTrail.shift();\
-\
-      // \uc0\u36861 \u36452 \u31227 \u21205 \u36611 \u24555 \u30340 \u25163 \u33109 \u20316 \u28858 \u25582 \u25293 \u36556 \u36321 \
-      const activeWrist = (rWrist.visibility || 1) >= (lWrist.visibility || 1) ? rWrist : lWrist;\
-      player.wristTrail.push(\{ x: activeWrist.x, y: activeWrist.y \});\
-      if (player.wristTrail.length > 25) player.wristTrail.shift();\
-    \}\
-\
-    // \uc0\u32362 \u35069 \u28779 \u26612 \u20154 \u33287 \u27963 \u21205 \u34892 \u36452 \
-    function drawPlayer(player, lm, w, h) \{\
-      const color = player.theme.color;\
-\
-      // 1. \uc0\u32362 \u35069 \u27963 \u21205 \u34892 \u36452 \u36556 \u36321 \
-      if (showTrails) \{\
-        // \uc0\u36523 \u39636 \u31227 \u21205 \u34892 \u36452 \u65288 \u34395 \u32218 /\u28129 \u33394 \u20809 \u24118 \u65289 \
-        if (player.hipTrail.length > 1) \{\
-          ctx.save();\
-          ctx.beginPath();\
-          player.hipTrail.forEach((pt, i) => \{\
-            if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);\
-            else ctx.lineTo(pt.x * w, pt.y * h);\
-          \});\
-          ctx.strokeStyle = color;\
-          ctx.globalAlpha = 0.45;\
-          ctx.lineWidth = 4;\
-          ctx.setLineDash([6, 6]);\
-          ctx.stroke();\
-          ctx.restore();\
-        \}\
-\
-        // \uc0\u25163 \u33109 \u25582 \u25293 \u34892 \u36452 \u65288 \u28472 \u28129 \u23526 \u32218 \u65289 \
-        for (let i = 1; i < player.wristTrail.length; i++) \{\
-          const p1 = player.wristTrail[i - 1];\
-          const p2 = player.wristTrail[i];\
-          ctx.save();\
-          ctx.beginPath();\
-          ctx.moveTo(p1.x * w, p1.y * h);\
-          ctx.lineTo(p2.x * w, p2.y * h);\
-          ctx.strokeStyle = color;\
-          ctx.globalAlpha = (i / player.wristTrail.length) * 0.85;\
-          ctx.lineWidth = 5;\
-          ctx.lineCap = "round";\
-          ctx.stroke();\
-          ctx.restore();\
-        \}\
-      \}\
-\
-      // 2. \uc0\u32362 \u35069 \u28779 \u26612 \u20154 \u39592 \u26550 \u65288 \u36996 \u21407 \u38468 \u22294 \u39080 \u26684 \u65289 \
-      ctx.save();\
-      ctx.strokeStyle = color;\
-      ctx.lineWidth = 5;\
-      ctx.lineCap = "round";\
-      ctx.shadowColor = color;\
-      ctx.shadowBlur = 6;\
-\
-      SKELETON_CONNECTIONS.forEach(([a, b]) => \{\
-        const ptA = lm[a];\
-        const ptB = lm[b];\
-        if (!ptA || !ptB) return;\
-        ctx.beginPath();\
-        ctx.moveTo(ptA.x * w, ptA.y * h);\
-        ctx.lineTo(ptB.x * w, ptB.y * h);\
-        ctx.stroke();\
-      \});\
-\
-      // 3. \uc0\u32362 \u35069 \u30333 \u33394 \u22291 \u40670 \u38364 \u31680 \
-      ctx.shadowBlur = 0;\
-      MAIN_JOINTS.forEach((idx) => \{\
-        const pt = lm[idx];\
-        if (!pt) return;\
-        ctx.beginPath();\
-        ctx.arc(pt.x * w, pt.y * h, 5, 0, Math.PI * 2);\
-        ctx.fillStyle = "#FFFFFF";\
-        ctx.fill();\
-        ctx.lineWidth = 2;\
-        ctx.strokeStyle = player.theme.dark;\
-        ctx.stroke();\
-      \});\
-      ctx.restore();\
-    \}\
-\
-    // \uc0\u28210 \u26579 \u22810 \u34892 \u25976 \u25818 \u20736 \u34920 \u26495 \
-    function renderStats() \{\
-      const activePlayers = players.filter((p) => p.active);\
-      const list = activePlayers.length > 0 ? activePlayers : [players[0]];\
-      playerCountText.textContent = `\uc0\u20597 \u28204 \u20154 \u25976 : $\{activePlayers.length\} / 4`;\
-\
-      statsContainer.innerHTML = list.map((p) => `\
-        <div class="player-row" style="--player-color:$\{p.theme.color\}; --player-dark:$\{p.theme.dark\}; --player-soft:$\{p.theme.soft\};">\
-          $\{list.length > 1 ? `\
-            <div class="player-tag">\
-              <span class="dot" style="background:$\{p.theme.color\};"></span>\
-              <span>$\{p.theme.name\}</span>\
-            </div>\
-          ` : ""\}\
-          <div class="pill-primary">\
-            <div class="label">SHOT SPEED</div>\
-            <div class="value">$\{p.shotSpeed\} <span class="unit">MPH</span></div>\
-            <div class="sub">ROUGH ESTIMATE</div>\
-          </div>\
-          <div class="pill-circle">\
-            <div class="label">HITS</div>\
-            <div class="value">$\{p.hits\}</div>\
-          </div>\
-          <div class="pill-secondary">\
-            <div class="label">TOP SPEED</div>\
-            <div class="value">$\{p.topSpeed\} <span class="unit">MPH</span></div>\
-            <div class="sub">ROUGH ESTIMATE</div>\
-          </div>\
-        </div>\
-      `).join("");\
-    \}\
-\
-    // \uc0\u36880 \u24128 \u34389 \u29702 \u24433 \u29255 \
-    function processFrame() \{\
-      if (!video.paused && !video.ended && poseLandmarker) \{\
-        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) \{\
-          canvas.width = video.videoWidth;\
-          canvas.height = video.videoHeight;\
-        \}\
-\
-        const nowSec = video.currentTime;\
-        if (nowSec !== lastVideoTime) \{\
-          lastVideoTime = nowSec;\
-          const result = poseLandmarker.detectForVideo(video, performance.now());\
-          ctx.clearRect(0, 0, canvas.width, canvas.height);\
-\
-          if (result.landmarks && result.landmarks.length > 0) \{\
-            const matched = matchPosesToPlayers(result.landmarks, nowSec);\
-            matched.forEach((\{ player, lm, hipX, hipY \}) => \{\
-              updatePlayerStats(player, lm, hipX, hipY, nowSec);\
-              drawPlayer(player, lm, canvas.width, canvas.height);\
-            \});\
-            renderStats();\
-          \}\
-        \}\
-      \}\
-      rafId = requestAnimationFrame(processFrame);\
-    \}\
-\
-    // \uc0\u20107 \u20214 \u32129 \u23450 \
-    document.getElementById("videoInput").addEventListener("change", (e) => \{\
-      const file = e.target.files[0];\
-      if (!file) return;\
-      placeholder.style.display = "none";\
-      initPlayers();\
-      lastVideoTime = -1;\
-      video.src = URL.createObjectURL(file);\
-      video.play();\
-      statusText.textContent = "\uc0\u20998 \u26512 \u20013 ...";\
-      if (!rafId) rafId = requestAnimationFrame(processFrame);\
-    \});\
-\
-    document.getElementById("trailBtn").addEventListener("click", (e) => \{\
-      showTrails = !showTrails;\
-      e.target.textContent = `\uc0\u34892 \u36452 : $\{showTrails ? "\u38283 " : "\u38364 "\}`;\
-    \});\
-\
-    document.getElementById("resetBtn").addEventListener("click", () => \{\
-      initPlayers();\
-      ctx.clearRect(0, 0, canvas.width, canvas.height);\
-    \});\
-\
-    initPlayers();\
-    loadModel();\
-  </script>\
-</body>\
-</html>\
-}
+  <!-- PWA / 加入手機主畫面設定 (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TennisAI" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0B462F" />
+  <link id="pwa-manifest" rel="manifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230B462F'/%3E%3Ccircle cx='90' cy='90' r='48' fill='none' stroke='%237CFC7C' stroke-width='12'/%3E%3Cpath d='M55 55 Q90 90 55 125 M125 55 Q90 90 125 125' fill='none' stroke='%237CFC7C' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #F6FAF6;
+      --dark-green: #0B462F;
+      --soft-sage: #E3F0E4;
+      --text-dark: #0B3B28;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--dark-green);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      background: #7CFC7C;
+      color: var(--dark-green);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #111;
+      aspect-ratio: 9 / 12;
+      max-height: 62vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video, canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .placeholder {
+      color: #cbd5e1;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      z-index: 2;
+    }
+
+    .status-bar {
+      max-width: 720px;
+      width: 100%;
+      margin: 6px auto 0;
+      padding: 0 14px;
+      font-size: 12px;
+      color: #4b6358;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 多人數據儀表板（仿附圖樣式，支援 1~4 行） */
+    .stats-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 8px auto 20px;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.8fr 1.25fr;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 22px;
+      box-shadow: 0 2px 8px rgba(11, 70, 47, 0.06);
+      border-left: 6px solid var(--player-color, #6EEB83);
+    }
+
+    .pill-primary {
+      background: var(--player-dark, #0B462F);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .pill-secondary {
+      background: var(--player-soft, #E3F0E4);
+      color: var(--player-dark, #0B462F);
+      border-radius: 999px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .pill-circle {
+      background: var(--player-soft, #E3F0E4);
+      color: var(--player-dark, #0B462F);
+      border-radius: 999px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      opacity: 0.9;
+    }
+
+    .pill-primary .label {
+      color: var(--player-color, #7CFC7C);
+    }
+
+    .value {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+
+    .unit {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sub {
+      font-size: 8px;
+      font-weight: 700;
+      opacity: 0.75;
+      letter-spacing: 0.4px;
+    }
+
+    .player-tag {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 6px;
+      margin-bottom: -4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎾 TennisAI</h1>
+    <div class="controls">
+      <button id="trailBtn" class="btn btn-outline">行蹤: 開</button>
+      <button id="resetBtn" class="btn btn-outline">重置</button>
+      <label for="videoInput" class="btn">上載影片</label>
+      <input id="videoInput" type="file" accept="video/*" />
+    </div>
+  </header>
+
+  <div class="stage-wrapper">
+    <div id="placeholder" class="placeholder">
+      請點擊右上角「上載影片」<br/>支援最多 4 位球員同時追蹤火柴人、行蹤與球速
+    </div>
+    <video id="video" playsinline controls muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">正在載入 AI 模型...</span>
+    <span id="playerCountText">偵測人數: 0 / 4</span>
+  </div>
+
+  <div id="statsContainer" class="stats-container"></div>
+
+  <script type="module">
+    import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    // 1. 動態產生 PWA Manifest（方便加入主畫面）
+    const manifest = {
+      name: "TennisAI Tracker",
+      short_name: "TennisAI",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#F6FAF6",
+      theme_color: "#0B462F"
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+
+    // 2. 最多 4 位球員的配色設定（第一位還原附圖的螢光綠 + 墨綠）
+    const PLAYER_THEMES = [
+      { name: "Player 1", color: "#6EEB83", dark: "#0B462F", soft: "#E3F0E4" },
+      { name: "Player 2", color: "#38BDF8", dark: "#0C4A6E", soft: "#E0F2FE" },
+      { name: "Player 3", color: "#FB923C", dark: "#7C2D12", soft: "#FFEDD5" },
+      { name: "Player 4", color: "#F472B6", dark: "#831843", soft: "#FCE7F3" }
+    ];
+
+    // 附圖對應的火柴人骨架連線 (MediaPipe Pose 索引)
+    const SKELETON_CONNECTIONS = [
+      [11, 12], // 雙肩
+      [11, 13], [13, 15], // 左手
+      [12, 14], [14, 16], // 右手
+      [11, 23], [12, 24], // 軀幹兩側
+      [23, 24], // 髖部
+      [23, 25], [25, 27], // 左腳
+      [24, 26], [26, 28]  // 右腳
+    ];
+    const MAIN_JOINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("statusText");
+    const playerCountText = document.getElementById("playerCountText");
+    const statsContainer = document.getElementById("statsContainer");
+    const placeholder = document.getElementById("placeholder");
+
+    let poseLandmarker = null;
+    let showTrails = true;
+    let lastVideoTime = -1;
+    let rafId = null;
+
+    // 追蹤 4 位球員的狀態與行蹤
+    let players = [];
+
+    function initPlayers() {
+      players = PLAYER_THEMES.map((theme, idx) => ({
+        id: idx,
+        theme,
+        active: false,
+        lastSeen: 0,
+        hipCenter: null,
+        prevRightWrist: null,
+        prevLeftWrist: null,
+        prevTime: 0,
+        lastHitTime: 0,
+        shotSpeed: 0,
+        hits: 0,
+        topSpeed: 0,
+        wristTrail: [], // 球拍手揮拍行蹤
+        hipTrail: []    // 身體移動行蹤
+      }));
+      renderStats();
+    }
+
+    // 載入 MediaPipe PoseLandmarker (最多 4 人)
+    async function loadModel() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+            delegate: "GPU"
+          },
+          runningMode: "VIDEO",
+          numPoses: 4,
+          minPoseDetectionConfidence: 0.45,
+          minPosePresenceConfidence: 0.45,
+          minTrackingConfidence: 0.45
+        });
+        statusText.textContent = "AI 模型已就緒，請上載網球影片";
+      } catch (err) {
+        statusText.textContent = "模型載入失敗：" + err.message;
+      }
+    }
+
+    // 簡易多人 ID 配對（避免畫面中球員互換顏色）
+    function matchPosesToPlayers(landmarksList, nowSec) {
+      const assigned = new Set();
+      const matched = [];
+
+      landmarksList.slice(0, 4).forEach((lm) => {
+        const hipX = (lm[23].x + lm[24].x) / 2;
+        const hipY = (lm[23].y + lm[24].y) / 2;
+
+        let bestIdx = -1;
+        let bestDist = Infinity;
+
+        players.forEach((p, idx) => {
+          if (assigned.has(idx)) return;
+          if (p.hipCenter && (nowSec - p.lastSeen < 2.0)) {
+            const d = Math.hypot(p.hipCenter.x - hipX, p.hipCenter.y - hipY);
+            if (d < bestDist && d < 0.25) {
+              bestDist = d;
+              bestIdx = idx;
+            }
+          }
+        });
+
+        // 若找不到舊球員，分配一個空位
+        if (bestIdx === -1) {
+          bestIdx = players.findIndex((p, idx) => !assigned.has(idx) && !p.active);
+          if (bestIdx === -1) {
+            bestIdx = players.findIndex((_, idx) => !assigned.has(idx));
+          }
+        }
+
+        if (bestIdx !== -1) {
+          assigned.add(bestIdx);
+          matched.push({ player: players[bestIdx], lm, hipX, hipY });
+        }
+      });
+
+      return matched;
+    }
+
+    // 更新球員數據（速度估算與擊球偵測）
+    function updatePlayerStats(player, lm, hipX, hipY, nowSec) {
+      player.active = true;
+      player.lastSeen = nowSec;
+      player.hipCenter = { x: hipX, y: hipY };
+
+      // 以身高（肩到踝）作比例尺，減少鏡頭遠近造成的誤差
+      const shoulderY = (lm[11].y + lm[12].y) / 2;
+      const ankleY = (lm[27].y + lm[28].y) / 2;
+      const bodyHeightNorm = Math.max(Math.abs(ankleY - shoulderY), 0.15);
+      const metersPerNorm = 1.45 / bodyHeightNorm; // 假設肩到踝約 1.45 米
+
+      const rWrist = lm[16];
+      const lWrist = lm[15];
+
+      if (player.prevTime > 0) {
+        const dt = nowSec - player.prevTime;
+        if (dt > 0.01 && dt < 0.2) {
+          const rDist = Math.hypot(rWrist.x - player.prevRightWrist.x, rWrist.y - player.prevRightWrist.y);
+          const lDist = Math.hypot(lWrist.x - player.prevLeftWrist.x, lWrist.y - player.prevLeftWrist.y);
+          const maxWristDist = Math.max(rDist, lDist);
+
+          // 轉換成 MPH (乘以球拍槓桿係數 ~1.55 作 Rough Estimate)
+          const speedMps = (maxWristDist * metersPerNorm) / dt;
+          const speedMph = Math.min(Math.round(speedMps * 2.23694 * 1.55), 145);
+
+          // 偵測擊球（揮拍速度超過 24 MPH 且冷卻時間大於 0.75 秒）
+          if (speedMph >= 24 && (nowSec - player.lastHitTime > 0.75)) {
+            player.hits += 1;
+            player.shotSpeed = speedMph;
+            if (speedMph > player.topSpeed) player.topSpeed = speedMph;
+            player.lastHitTime = nowSec;
+          }
+        }
+      }
+
+      player.prevRightWrist = { x: rWrist.x, y: rWrist.y };
+      player.prevLeftWrist = { x: lWrist.x, y: lWrist.y };
+      player.prevTime = nowSec;
+
+      // 記錄行蹤軌跡（保留最近 35 幀）
+      player.hipTrail.push({ x: hipX, y: hipY });
+      if (player.hipTrail.length > 35) player.hipTrail.shift();
+
+      // 追蹤移動較快的手腕作為揮拍軌跡
+      const activeWrist = (rWrist.visibility || 1) >= (lWrist.visibility || 1) ? rWrist : lWrist;
+      player.wristTrail.push({ x: activeWrist.x, y: activeWrist.y });
+      if (player.wristTrail.length > 25) player.wristTrail.shift();
+    }
+
+    // 繪製火柴人與活動行蹤
+    function drawPlayer(player, lm, w, h) {
+      const color = player.theme.color;
+
+      // 1. 繪製活動行蹤軌跡
+      if (showTrails) {
+        // 身體移動行蹤（虛線/淡色光帶）
+        if (player.hipTrail.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          player.hipTrail.forEach((pt, i) => {
+            if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
+            else ctx.lineTo(pt.x * w, pt.y * h);
+          });
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 4;
+          ctx.setLineDash([6, 6]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 手腕揮拍行蹤（漸淡實線）
+        for (let i = 1; i < player.wristTrail.length; i++) {
+          const p1 = player.wristTrail[i - 1];
+          const p2 = player.wristTrail[i];
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = (i / player.wristTrail.length) * 0.85;
+          ctx.lineWidth = 5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 2. 繪製火柴人骨架（還原附圖風格）
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 6;
+
+      SKELETON_CONNECTIONS.forEach(([a, b]) => {
+        const ptA = lm[a];
+        const ptB = lm[b];
+        if (!ptA || !ptB) return;
+        ctx.beginPath();
+        ctx.moveTo(ptA.x * w, ptA.y * h);
+        ctx.lineTo(ptB.x * w, ptB.y * h);
+        ctx.stroke();
+      });
+
+      // 3. 繪製白色圓點關節
+      ctx.shadowBlur = 0;
+      MAIN_JOINTS.forEach((idx) => {
+        const pt = lm[idx];
+        if (!pt) return;
+        ctx.beginPath();
+        ctx.arc(pt.x * w, pt.y * h, 5, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = player.theme.dark;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // 渲染多行數據儀表板
+    function renderStats() {
+      const activePlayers = players.filter((p) => p.active);
+      const list = activePlayers.length > 0 ? activePlayers : [players[0]];
+      playerCountText.textContent = `偵測人數: ${activePlayers.length} / 4`;
+
+      statsContainer.innerHTML = list.map((p) => `
+        <div class="player-row" style="--player-color:${p.theme.color}; --player-dark:${p.theme.dark}; --player-soft:${p.theme.soft};">
+          ${list.length > 1 ? `
+            <div class="player-tag">
+              <span class="dot" style="background:${p.theme.color};"></span>
+              <span>${p.theme.name}</span>
+            </div>
+          ` : ""}
+          <div class="pill-primary">
+            <div class="label">SHOT SPEED</div>
+            <div class="value">${p.shotSpeed} <span class="unit">MPH</span></div>
+            <div class="sub">ROUGH ESTIMATE</div>
+          </div>
+          <div class="pill-circle">
+            <div class="label">HITS</div>
+            <div class="value">${p.hits}</div>
+          </div>
+          <div class="pill-secondary">
+            <div class="label">TOP SPEED</div>
+            <div class="value">${p.topSpeed} <span class="unit">MPH</span></div>
+            <div class="sub">ROUGH ESTIMATE</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 逐幀處理影片
+    function processFrame() {
+      if (!video.paused && !video.ended && poseLandmarker) {
+        if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+        }
+
+        const nowSec = video.currentTime;
+        if (nowSec !== lastVideoTime) {
+          lastVideoTime = nowSec;
+          const result = poseLandmarker.detectForVideo(video, performance.now());
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          if (result.landmarks && result.landmarks.length > 0) {
+            const matched = matchPosesToPlayers(result.landmarks, nowSec);
+            matched.forEach(({ player, lm, hipX, hipY }) => {
+              updatePlayerStats(player, lm, hipX, hipY, nowSec);
+              drawPlayer(player, lm, canvas.width, canvas.height);
+            });
+            renderStats();
+          }
+        }
+      }
+      rafId = requestAnimationFrame(processFrame);
+    }
+
+    // 事件綁定
+    document.getElementById("videoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      placeholder.style.display = "none";
+      initPlayers();
+      lastVideoTime = -1;
+      video.src = URL.createObjectURL(file);
+      video.play();
+      statusText.textContent = "分析中...";
+      if (!rafId) rafId = requestAnimationFrame(processFrame);
+    });
+
+    document.getElementById("trailBtn").addEventListener("click", (e) => {
+      showTrails = !showTrails;
+      e.target.textContent = `行蹤: ${showTrails ? "開" : "關"}`;
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      initPlayers();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    initPlayers();
+    loadModel();
+  </script>
+</body>
+</html>
